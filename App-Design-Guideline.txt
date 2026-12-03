@@ -1,0 +1,22 @@
+APP DESIGN GUIDELINE (Willy's apps: FIDUNIO, The Scorecard, The Marker and others)
+
+Goal: fixes go live at once without an App Store review, and as little logic as possible is exposed in the app.
+
+1. SERVER SIDE (Firebase: Cloud Functions, Firestore rules):
+   - All business logic and decisions: who may see or change what, validation, posting, approvals, anything a user could cheat on by changing their own copy of the app.
+   - All secrets (API keys, passwords). Never inside the app.
+   - Settings and wording the app shows (text, limits, features on/off), read by the app from the database, so small changes need no new app version.
+   - Protection comes from Firestore rules and server checks, never from hiding app code.
+
+2. APP SIDE (iPhone, iPad, Android, web):
+   - The screens and their navigation (Apple does not allow an app to download new code that changes what it does).
+   - FIDUNIO's end-to-end encryption: it must stay on the device. The server must never see messages, keys or the PIN.
+   - Anything that must work offline or with weak signal (e.g. The Marker on the golf course).
+
+3. COST (the apps are free; no paid running costs):
+   - Server tasks must be short. Never wait or idle inside a server function (a scheduled function that paused 30 s every minute cost ~12 paid hours a day in Nov 2026).
+   - Stay within Google's free allowance (about 50 paid function-hours a month, shared by all projects). A daily usage email warns when a project goes over 1 paid hour a day.
+
+4. PROCESS:
+   - Server changes are delivered as a 3-letter .txt script that Willy runs in Cloud Shell: it sets the Google project first, checks the live code, writes a rollback before changing anything, deploys only what changed, and shows a clear SUMMARY.
+   - Test first (unit tests plus simulator/emulator tests of the real situation) before any deploy or app build.
